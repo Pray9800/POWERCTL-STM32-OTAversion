@@ -26,8 +26,6 @@ extern uint8_t CTL_SWITCH_EN; // 动力输出使能，app_task.c定义
 
 volatile uint8_t cmd_flash = 0; // 收到上位机指令的闪烁请求：待翻转拍数，0=空闲，bsp_usart.c置2
 
-static uint16_t adc_voltage = 0; // PC1滤波后的ADC值
-
 void Sys_Delay(uint16_t time_ms)
 {
     HAL_Delay(time_ms);
@@ -44,6 +42,9 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     static uint16_t time_3state = 0;
     static uint8_t timer_cnt = 0;
     static uint8_t led_cnt[3] = {0, 0, 0}; /* LED节奏计数：[0]=12V档 [1]=15V档 [2]=未使能/档位0 */
+    static uint16_t adc_voltage = 0;      /* IIR滤波后的ADC值 */
+    static uint8_t CTL_RANGE_last = 0xFF; /* 上一次采样的档位 */
+    static uint8_t CTL_RANGE_cnt = 0;
 
     if (htim->Instance == TIM2)
     {
@@ -140,22 +141,30 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
         {
             timer_cnt = 0;
             uint16_t adc_tmp = Get_Adc();
-            adc_voltage = adc_voltage * 15 / 20 + adc_tmp * 5 / 20; //一阶IIR滤波
+            uint8_t CTL_RANGE;
+
+            adc_voltage = adc_voltage * 12 / 20 + adc_tmp * 8 / 20; //一阶IIR滤波
+
             if (adc_voltage > 4000)
-            {
-                CTL_SWITCH = 0; //过压，断开
-            }
+                CTL_RANGE = 0;          /* 拔出 */
             else if (adc_voltage > 2000)
-            {
-                CTL_SWITCH = 1; //15V档
-            }
+                CTL_RANGE = 1;          /* 15V */
             else if (adc_voltage > 750)
+                CTL_RANGE = 2;          /* 12V */
+            else
+                CTL_RANGE = 0;          /* 欠压，断开 */
+
+            /* 同一档连续4次（4 x 5ms）才写入，过渡和单次干扰不改档 */
+            if (CTL_RANGE != CTL_RANGE_last)
             {
-                CTL_SWITCH = 2; //12V档
+                CTL_RANGE_last = CTL_RANGE;
+                CTL_RANGE_cnt = 1;
             }
-            else 
+            else if (CTL_RANGE_cnt < 7)
             {
-              CTL_SWITCH = 0; //欠压 不知道接入的是什么器械，断开
+                CTL_RANGE_cnt++;
+                if (CTL_RANGE_cnt >= 7)
+                    CTL_SWITCH = CTL_RANGE;
             }
 
         }
