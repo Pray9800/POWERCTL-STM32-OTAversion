@@ -26,6 +26,7 @@
 // PB3 = LED1，需JTAG已禁用（HAL_MspInit中已执行__HAL_AFIO_REMAP_SWJ_NOJTAG）
 #define LED1_Toggle()  HAL_GPIO_TogglePin(LED1_GPIO_Port, LED1_Pin)
 #define LED1_OFF()     HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_RESET)
+#define LED1_ON()      HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_SET)
 
 void blink(void);
 

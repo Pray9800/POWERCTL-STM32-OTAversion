@@ -27,9 +27,10 @@
 #include "bsp_iwdg.h"
 #include "bsp_crc.h"
 #include <string.h>
+#include "bsp_adc.h"
 
-uint8_t CTL_SWITCH = 0;      // 当前动力档位：0=断开 1=15V档 2=12V档
-uint8_t CTL_SWITCH_EN = 0;   // 输出使能：0=双断 非0=允许输出
+uint8_t volatile CTL_SWITCH = 0;      // 当前动力档位：0=断开 1=15V档 2=12V档
+uint8_t volatile CTL_SWITCH_EN = 0;   // 输出使能：0=双断 非0=允许输出
 uint8_t CTL_SWITCH_FLAG = 0;  // 收到0x0024帧标志，触发继电器状态机
 uint8_t CTL_SWITCH_prv = 0;  // 上次上报的档位，用于变化时主动上报
 
@@ -40,12 +41,13 @@ static void task_init(void)
 {
     Sys_Delay(3000); //初始化三秒延时
     IWDG_ON(); //开启看门狗
+     adc1Calibration_Start(); // 开始ADC校准
     TIM2_IT_Start(); //开启TIM2中断，0.5ms节拍
 
     /* 上电继电器断开 */
     CTL_12_OFF(); // 关闭12v继电器
     CTL_15_OFF();  //关闭15v 继电器
-
+   
     HAL_UART_Receive_IT(&huart3, &rx_temp_u3, 1); //开启U3接收中断
 }
 

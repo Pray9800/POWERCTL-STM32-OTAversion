@@ -16,5 +16,5 @@
 #include "adc.h"
 
 uint16_t Get_Adc(void);
-
+void adc1Calibration_Start(void);
 #endif /* __BSP_ADC_H_ */

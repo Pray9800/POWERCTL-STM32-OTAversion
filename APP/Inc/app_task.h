@@ -23,8 +23,8 @@
 #define CTL_SWITCH_15V   1  // 15V档（PB1=CTL_15继电器=15V输出）
 #define CTL_SWITCH_12V   2  // 12V档（PB0=CTL_12继电器=12V输出）
 
-extern uint8_t CTL_SWITCH;      // 当前动力档位：0=断开 1=15V档 2=12V档，TIM2中断按ADC阈值刷新
-extern uint8_t CTL_SWITCH_EN;   // 输出使能：0=双断 非0=允许输出，上位机0x0024写指令data[1]赋值
+extern volatile uint8_t CTL_SWITCH;      // 当前动力档位：0=断开 1=15V档 2=12V档，TIM2中断按ADC阈值刷新
+extern volatile uint8_t CTL_SWITCH_EN;   // 输出使能：0=双断 非0=允许输出，上位机0x0024写指令data[1]赋值
 extern uint8_t CTL_SWITCH_FLAG;  // 继电器刷新触发标志：收到0x0024读/写帧置1，主循环执行一次relay_switch后清零
 extern uint8_t CTL_SWITCH_prv; // 上次上报的档位记录，和当前档位不同就主动发状态帧
 

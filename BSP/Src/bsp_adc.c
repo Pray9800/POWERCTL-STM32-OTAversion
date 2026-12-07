@@ -21,3 +21,9 @@ uint16_t Get_Adc(void)
     HAL_ADC_PollForConversion(&hadc1, HAL_MAX_DELAY);
     return (uint16_t)HAL_ADC_GetValue(&hadc1);
 }
+
+
+void adc1Calibration_Start(void)
+{
+    HAL_ADCEx_Calibration_Start(&hadc1);
+}

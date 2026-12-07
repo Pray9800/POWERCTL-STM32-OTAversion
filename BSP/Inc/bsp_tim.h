@@ -19,11 +19,13 @@
 // TIM2中断周期：72MHz/36/1000 = 0.5ms（与IAR原版bsp_timer_Init(1000,36-1)一致）
 #define TIM2_IT_PERIOD_US   500u
 
-// ADC调度周期：10 x 0.5ms = 5ms（5ms采样一次）
+// ADC调度周期：10 x 0.5ms = 5ms（10ms采样一次）
 #define ADC_SCHEDULE_CNT    10u 
 
 // LED节奏节拍：50 x 0.5ms = 25ms（与IAR原版time_3S>=50一致）
 #define LED_TICK_CNT        50u
+
+extern volatile uint8_t cmd_flash;  // 收到上位机指令的LED闪烁请求：待翻转拍数，0=空闲
 
 void Sys_Delay(uint16_t time_ms);
 void TIM2_IT_Start(void);

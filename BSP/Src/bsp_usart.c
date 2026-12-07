@@ -14,6 +14,7 @@
 *******************************************************/
 
 #include "bsp_usart.h"
+#include "bsp_tim.h"
 #include "bsp_crc.h"
 #include <string.h>
 
@@ -88,6 +89,8 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
         // ==========================================================
         if (rx_cnt_u3 == 0)  // 还没收到数据，先找帧头5B
         {
+            
+            cmd_flash = 2;
             if (rx_temp_u3 == 0x5B)
             {
                 UART3_Rxbuff[0] = rx_temp_u3;
@@ -122,15 +125,17 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
                 uint16_t received_crc = (uint16_t)((UART3_Rxbuff[7] << 8) | UART3_Rxbuff[6]);
                 if (calculated_crc == received_crc)
                 {
-                    if (UART3_Rxbuff[1] == 0x06)  // 写指令06
+                    if (UART3_Rxbuff[1] == 0x06)       // 写命令：主循环执行写寄存器
                     {
+                     //   cmd_flash = 2;        // 收到写指令，LED闪一下
                         HOST_Cmd_ready = 1;   // 置标志，主循环处理写指令
                     }
-                    else  // 读取指令03
+                    else if (UART3_Rxbuff[1] == 0x03)  // 读命令：主循环组织回帧，不能当写命令处理
                     {
-                        HOST_Read_ready = 1;  // 置标志，主循环处理查询指令
+                     //   cmd_flash = 2;        // 收到读指令，LED闪一下
+                        HOST_Read_ready = 1;  // 置标志，主循环处理读指令
                     }
-                }
+               }
                 rx_cnt_u3 = 0;
             }
         }
