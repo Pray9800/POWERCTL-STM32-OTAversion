@@ -98,10 +98,11 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
             {
                 CTL_SWITCH = 1;  //15V档
             }
-            else if (adc_voltage > 900)
+            else if (adc_voltage > 750)
             {
                 CTL_SWITCH = 2;  //12V档
             }
+
         }
     }
 }

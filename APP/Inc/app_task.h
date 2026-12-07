@@ -15,7 +15,7 @@
 #include "stm32f1xx_hal.h"
 
 // OTA升级后用VERSION命令查询应答（UART3）
-#define FW_VERSION "FW-JT004-05 V1.1.0.20260923"
+#define FW_VERSION "FW-JT004-05 V1.1.0.20260923beat(Icheck)"
 #define FW_DATE    "2026-09-23"
 
 // 动力通道选择值（ 01=15V档、02=12V档）
